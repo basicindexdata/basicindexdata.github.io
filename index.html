@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basic Financial Index Data · Rendimenti delle principali asset class</title>
+<style>
+  body {
+    margin: 0;
+    background: #fff;
+    font-family: Verdana, Tahoma, Geneva, sans-serif;
+    font-size: 12px;
+    color: #222;
+  }
+  #pagina {
+    width: 100%;
+    min-height: 100vh;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+  }
+  #testata {
+    background: linear-gradient(#7c3aed, #4c1d95);
+    color: #fff;
+    padding: 20px 32px 18px;
+    border-bottom: 3px solid #e879f9;
+  }
+  #testata h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 28px;
+    font-weight: normal;
+  }
+  #testata h1 b { color: #f0abfc; font-weight: normal; }
+  #testata .scelta-anno { font-size: 11px; color: #ddd6fe; margin-top: 8px; }
+  #anno {
+    font-family: Verdana, Tahoma, sans-serif; font-size: 11px; font-weight: bold;
+    color: #4c1d95; background: linear-gradient(#ffffff, #e4dcfb);
+    border: 1px solid #c4b5fd; border-radius: 2px; padding: 2px 4px; cursor: pointer;
+  }
+  #barra {
+    background: #f5f3ff;
+    border-bottom: 1px solid #ddd6fe;
+    padding: 6px 32px;
+    font-size: 11px;
+    color: #444;
+  }
+  #barra .esempio { float: right; color: #be185d; font-weight: bold; }
+  #contenuto { padding: 20px 32px 28px; flex: 1; }
+  h2 {
+    font-size: 13px;
+    color: #5b21b6;
+    margin: 0 0 8px;
+    padding-bottom: 3px;
+    border-bottom: 1px dotted #a78bfa;
+  }
+  p.intro { margin: 0 0 14px; line-height: 1.5; }
+
+  table.dati { width: 100%; border-collapse: collapse; border: 1px solid #a78bfa; }
+  table.dati th {
+    background: #ede9fe;
+    color: #4c1d95;
+    text-align: left;
+    padding: 5px 7px;
+    border: 1px solid #a78bfa;
+    font-size: 11px;
+  }
+  table.dati td { padding: 6px 7px; border: 1px solid #ddd6fe; }
+  table.dati td.n, table.dati th.n { text-align: right; font-family: "Courier New", Courier, monospace; font-size: 13px; }
+  table.dati th.n { font-family: Verdana, Tahoma, sans-serif; font-size: 11px; }
+  tr.riga:nth-child(4n+1) td { background: #fff; }
+  tr.riga:nth-child(4n+3) td { background: #faf7ff; }
+  tr.riga:hover td { background: #f3e8ff; }
+  a.asset { color: #6d28d9; text-decoration: underline; cursor: pointer; font-weight: bold; }
+  a.asset:visited { color: #6d28d9; }
+  .cat { color: #666; font-size: 11px; }
+  .pos { color: #0a7a1e; }
+  .neg { color: #c4141a; }
+  .ytd { font-weight: bold; }
+
+  tr.mesi td { background: #f5f3ff !important; border: 1px solid #c4b5fd; padding: 10px 12px; }
+  table.mensile { border-collapse: collapse; width: 100%; }
+  table.mensile th, table.mensile td {
+    border: 1px solid #c4b5fd;
+    padding: 3px 2px;
+    text-align: center;
+    font-size: 11px;
+  }
+  table.mensile th { background: #ddd6fe; color: #4c1d95; font-weight: bold; }
+  table.mensile td { font-family: "Courier New", Courier, monospace; background: #fff; }
+  .nota { font-size: 11px; color: #666; margin: 0 0 6px; }
+
+  #piede {
+    border-top: 1px solid #ddd6fe;
+    background: #f5f3ff;
+    padding: 10px 32px;
+    font-size: 10px;
+    color: #555;
+    line-height: 1.6;
+  }
+  .bottone {
+    font-family: Verdana, Tahoma, sans-serif; font-size: 11px; font-weight: bold;
+    color: #4c1d95; background: linear-gradient(#ffffff, #e4dcfb);
+    border: 1px solid #8b5cf6; border-radius: 3px; padding: 4px 10px; cursor: pointer;
+  }
+  .bottone:hover { background: linear-gradient(#ffffff, #d6c9fa); }
+  .bottone:active { background: #d6c9fa; }
+  .riga-titolo { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; padding-bottom: 3px; border-bottom: 1px dotted #a78bfa; }
+  .riga-titolo h2 { border: 0; margin: 0; padding: 0; }
+  #velo { position: fixed; inset: 0; background: rgba(40, 20, 80, .35); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #velo[hidden] { display: none; }
+  #finestra { width: 720px; max-width: 100%; max-height: 90vh; overflow: auto; background: #fff; border: 1px solid #5b21b6; box-shadow: 4px 4px 0 rgba(0,0,0,.25); }
+  #finestra .barra-titolo { background: linear-gradient(#7c3aed, #4c1d95); color: #fff; font-weight: bold; padding: 6px 8px 6px 12px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; }
+  #chiudi { font-family: Verdana, sans-serif; font-size: 11px; font-weight: bold; width: 20px; height: 18px; line-height: 14px; padding: 0; color: #4c1d95; background: linear-gradient(#fff, #e4dcfb); border: 1px solid #ddd6fe; cursor: pointer; }
+  #finestra .corpo { padding: 14px 16px 16px; }
+  #finestra p { margin: 0 0 12px; line-height: 1.5; }
+  table.fonti { width: 100%; border-collapse: collapse; }
+  table.fonti th { background: #ede9fe; color: #4c1d95; text-align: left; padding: 5px 7px; border: 1px solid #a78bfa; font-size: 11px; }
+  table.fonti td { padding: 6px 7px; border: 1px solid #ddd6fe; vertical-align: top; line-height: 1.45; }
+  table.fonti a { color: #6d28d9; }
+  #testata, #barra, #contenuto, #piede {
+    padding-left: max(32px, calc((100% - 900px) / 2));
+    padding-right: max(32px, calc((100% - 900px) / 2));
+  }
+  @media (max-width: 600px) {
+    #testata, #barra, #contenuto, #piede { padding-left: 14px; padding-right: 14px; }
+    table.mensile th, table.mensile td { font-size: 9px; }
+    .cat { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="pagina">
+  <div id="testata">
+    <h1>Basic Financial <b>Index Data</b></h1>
+    <div class="scelta-anno"><select id="anno" aria-label="Anno"></select></div>
+  </div>
+  <div id="barra">
+    Ultimo aggiornamento <span id="agg"></span>
+  </div>
+
+  <div id="contenuto">
+    <div class="riga-titolo">
+      <h2>Tabella riassuntiva</h2>
+      <button class="bottone" id="apri-fonti">Fonti e informazioni</button>
+    </div>
+    <p class="intro">Clicca sul nome di un asset per vedere i rendimenti mese per mese.</p>
+
+    <table class="dati">
+      <thead>
+        <tr>
+          <th>Asset</th>
+          <th>Categoria</th>
+          <th class="n" id="th-mese">Ultimo mese</th>
+          <th class="n">Da inizio anno</th>
+        </tr>
+      </thead>
+      <tbody id="corpo"></tbody>
+    </table>
+  </div>
+
+  <div id="piede">
+    Rendimenti total return in dollari calcolati da fine mese a fine mese. Il dato da inizio anno
+    compone i rendimenti mensili.
+  </div>
+</div>
+
+<div id="velo" hidden>
+  <div id="finestra" role="dialog" aria-modal="true" aria-labelledby="titolo-fonti">
+    <div class="barra-titolo"><span id="titolo-fonti">Fonti e informazioni</span><button id="chiudi" aria-label="Chiudi">X</button></div>
+    <div class="corpo">
+      <p>Per ciascun asset trovi cosa misura il dato e da dove è preso. I rendimenti sono rilevati a fine mese.</p>
+      <table class="fonti">
+        <thead><tr><th style="width:22%">Asset</th><th>Cosa misura</th><th style="width:28%">Fonte</th></tr></thead>
+        <tbody id="corpo-fonti"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   ASSET: nome, descrizione e fonte, validi per tutti gli anni.
+   ============================================================ */
+const ASSET = [
+  { id: "msci", nome: "MSCI World", cat: "Azioni globali",
+    info: "Indice azionario dei Paesi sviluppati, circa 1.300 società di 23 mercati. Versione net total return in dollari.",
+    fonte: { nome: "MSCI", url: "https://www.msci.com/indexes/index/990100" } },
+  { id: "oro", nome: "Oro", cat: "Materie prime",
+    info: "Prezzo dell'oro in dollari per oncia, fixing LBMA del pomeriggio dell'ultimo giorno del mese.",
+    fonte: { nome: "LBMA", url: "https://www.lbma.org.uk/prices-and-data/precious-metal-prices" } },
+  { id: "btc", nome: "Bitcoin", cat: "Criptovalute",
+    info: "Prezzo del bitcoin in dollari alla chiusura dell'ultimo giorno del mese.",
+    fonte: { nome: "CoinMarketCap", url: "https://coinmarketcap.com/currencies/bitcoin/" } },
+  { id: "gov", nome: "Obbligazioni governative globali", cat: "Obbligazioni",
+    info: "Bloomberg Global Treasury Index, titoli di Stato a tasso fisso dei Paesi investment grade, sviluppati ed emergenti, in valuta locale. Versione total return in dollari non coperta dal rischio di cambio.",
+    fonte: { nome: "Bloomberg", url: "https://www.bloomberg.com/professional/products/indices/quote/BTSYTRUU:IND" } }
+];
+
+/* ============================================================
+   DATI PER ANNO: l'unica parte da aggiornare ogni mese.
+   Aggiungi il nuovo valore in fondo a ciascun elenco, in ordine
+   da gennaio, con il punto come separatore decimale, e cambia
+   "aggiornato". Per un nuovo anno copia un blocco e cambia l'anno.
+   ============================================================ */
+const ANNI = {
+  2026: {
+    aggiornato: "",
+    msci: [],
+    oro:  [],
+    btc:  [],
+    gov:  []
+  }
+};
+/* ============================================================ */
+
+const MESI = ["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
+const ND = '<span style="color:#aaa">n.d.</span>';
+
+const ytd = m => (m.reduce((p, v) => p * (1 + v / 100), 1) - 1) * 100;
+function fmt(v, dec) {
+  const s = v > 0 ? "+" : v < 0 ? "-" : "";
+  return s + Math.abs(v).toFixed(dec ?? 2).replace(".", ",") + "%";
+}
+const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+
+const sel = document.getElementById("anno");
+Object.keys(ANNI).sort((a, b) => b - a).forEach(a => sel.add(new Option(a, a)));
+sel.addEventListener("change", () => mostra(sel.value));
+
+const corpo = document.getElementById("corpo");
+
+function mostra(anno) {
+  const dati = ANNI[anno];
+  const serie = id => dati[id] || [];
+  const n = Math.max(0, ...ASSET.map(a => serie(a.id).length));
+  document.getElementById("agg").textContent = dati.aggiornato || "n.d.";
+  document.getElementById("th-mese").textContent = n ? MESI[n - 1] + " " + anno : "Ultimo mese";
+  corpo.innerHTML = "";
+
+  ASSET.forEach(a => {
+    const m = serie(a.id), vuoto = m.length === 0;
+    const y = ytd(m), ult = m[m.length - 1];
+    const r = document.createElement("tr");
+    r.className = "riga";
+    r.innerHTML =
+      '<td><a class="asset" href="#" role="button" aria-expanded="false">' + a.nome + '</a></td>' +
+      '<td class="cat">' + a.cat + '</td>' +
+      '<td class="n ' + (vuoto ? '' : cls(ult)) + '">' + (vuoto ? ND : fmt(ult)) + '</td>' +
+      '<td class="n ytd ' + (vuoto ? '' : cls(y)) + '">' + (vuoto ? ND : fmt(y)) + '</td>';
+
+    const d = document.createElement("tr");
+    d.className = "mesi";
+    d.hidden = true;
+    d.innerHTML = '<td colspan="4">' + dettaglio(a, m, anno) + '</td>';
+
+    const link = r.querySelector("a");
+    link.addEventListener("click", e => {
+      e.preventDefault();
+      d.hidden = !d.hidden;
+      link.setAttribute("aria-expanded", String(!d.hidden));
+    });
+    corpo.appendChild(r);
+    corpo.appendChild(d);
+  });
+}
+
+function dettaglio(a, m, anno) {
+  let h = '<p class="nota"><b>' + a.nome + ', rendimento mensile nel ' + anno + '</b></p><table class="mensile"><tr>';
+  MESI.forEach(x => h += '<th>' + x + '</th>');
+  h += '</tr><tr>';
+  MESI.forEach((x, k) => {
+    const v = m[k];
+    h += v === undefined
+      ? '<td style="color:#aaa">n.d.</td>'
+      : '<td class="' + cls(v) + '">' + fmt(v, 1) + '</td>';
+  });
+  return h + '</tr></table>';
+}
+
+const velo = document.getElementById("velo");
+const apriBtn = document.getElementById("apri-fonti");
+document.getElementById("corpo-fonti").innerHTML = ASSET.map(a =>
+  "<tr><td><b>" + a.nome + "</b></td><td>" + a.info + '</td><td><a href="' + a.fonte.url +
+  '" target="_blank" rel="noopener">' + a.fonte.nome + "</a></td></tr>").join("");
+function chiudi() { velo.hidden = true; apriBtn.focus(); }
+apriBtn.addEventListener("click", () => { velo.hidden = false; document.getElementById("chiudi").focus(); });
+document.getElementById("chiudi").addEventListener("click", chiudi);
+velo.addEventListener("click", e => { if (e.target === velo) chiudi(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !velo.hidden) chiudi(); });
+
+mostra(sel.value);
+</script>
+</body>
+</html>
